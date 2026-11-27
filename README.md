@@ -5,7 +5,7 @@ Official **server-side** PHP SDK for Imazeo.
 |                |                                                        |
 | -------------- | ------------------------------------------------------ |
 | Package        | `imazeo/sdk`                                           |
-| SDK version    | `1.1.0`                                                |
+| SDK version    | `1.1.1`                                                |
 | Default API    | `v1`                                                   |
 | Supported APIs | `v1`                                                   |
 | Runtime        | PHP **8.2+** (`ext-curl`, `ext-json`)                  |
@@ -47,7 +47,6 @@ use Imazeo\Imazeo;
 
 $client = new Imazeo([
     'apiKey' => getenv('IMAZEO_API_KEY'),
-    'baseUrl' => getenv('IMAZEO_API_ORIGIN'), // supplied API origin
     // 'projectId' => '…', // optional; otherwise resolved via /v1/api-key/context
 ]);
 
@@ -146,12 +145,12 @@ try {
 | `appName`     | —                        | Appended to User-Agent                 |
 | `httpHandler` | curl                     | Tests / custom transport               |
 
-User-Agent: `Imazeo-PHP/1.1.0`.
+User-Agent: `Imazeo-PHP/1.1.1`.
 
 ## API version vs package version
 
 - **API** path version: `v1` (configured via `apiVersion`)
-- **SDK** SemVer: `composer.json` → `1.1.0`
+- **SDK** SemVer: `composer.json` → `1.1.1`
 
 `Imazeo::apiCompatibility()` reports supported API versions.
 

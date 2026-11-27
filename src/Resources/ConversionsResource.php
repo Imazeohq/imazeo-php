@@ -20,7 +20,7 @@ final class ConversionsResource extends ProjectResource
     private function upload(string $engine, mixed $source, string $idempotencyKey, string $quoteId, array $options): array
     {
         $upload = Multipart::prepareUpload($source, ['filename' => 'document.' . $engine]);
-        $parts = $engine === 'docx' ? ['conversions'] : ['conversions', $engine];
+        $parts = ['conversions', $engine];
         return $this->http->requestMultipartJson('POST', $this->url($parts, $options), [['field' => 'file', 'upload' => $upload]], $upload->byteLength, ['Idempotency-Key' => $idempotencyKey, 'X-Quote-ID' => $quoteId])['data'];
     }
     public function docx(mixed $source, string $idempotencyKey, string $quoteId, array $options = []): array { return $this->upload('docx', $source, $idempotencyKey, $quoteId, $options); }

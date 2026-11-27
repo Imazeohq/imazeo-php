@@ -28,6 +28,15 @@ final class FeaturesTest extends TestCase
         return new Imazeo(['apiKey' => 'test-key', 'projectId' => 'project', 'httpHandler' => $handler]);
     }
 
+    public function testOutputSummarySendsGeneratedScope(): void
+    {
+        $handler = new FeatureHandler();
+        $this->client($handler)->outputs->summary('generated');
+        $request = $handler->requests[0];
+        self::assertSame('GET', $request['method']);
+        self::assertSame('https://api.imazeo.com/v1/projects/project/outputs/summary?scope=generated', $request['url']);
+    }
+
     public function testConversionHeadersAndFalseQuery(): void
     {
         $handler = new FeatureHandler();
@@ -51,6 +60,17 @@ final class FeaturesTest extends TestCase
         self::assertSame('PATCH', $request['method']);
         self::assertSame(['expectedRevision' => 0, 'analyticsEnabled' => false], json_decode($request['body'], true));
         self::assertSame('edit-key', $request['headers']['Idempotency-Key']);
+    }
+
+    public function testDocxUsesExplicitCreationPath(): void
+    {
+        $handler = new FeatureHandler();
+        $this->client($handler)->conversions->docx('abc', 'operation-key', 'quote-id', ['renderHeaders' => false]);
+        $request = $handler->requests[0];
+        self::assertSame('POST', $request['method']);
+        self::assertStringEndsWith('/conversions/docx?renderHeaders=false', $request['url']);
+        self::assertSame('operation-key', $request['headers']['Idempotency-Key']);
+        self::assertSame('quote-id', $request['headers']['X-Quote-ID']);
     }
 
     public function testArtifactMultipartTextFields(): void

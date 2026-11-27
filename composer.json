@@ -1,6 +1,6 @@
 {
   "name": "imazeo/sdk",
-  "description": "Official Imazeo PHP SDK for server-side image, transform, PDF, QR, and barcode APIs",
+  "description": "Official Imazeo PHP SDK for image transforms, PDF tools, document conversions, website capture, static and dynamic QR codes, barcodes, and saved outputs",
   "type": "library",
   "license": "MIT",
   "version": "1.1.1",
@@ -11,6 +11,10 @@
     "pdf",
     "qr",
     "barcode",
+    "conversions",
+    "website-capture",
+    "dynamic-qr",
+    "outputs",
     "sdk"
   ],
   "homepage": "https://packagist.org/packages/imazeo/sdk",
