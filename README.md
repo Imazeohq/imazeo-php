@@ -1,21 +1,10 @@
 # imazeo/sdk
 
-Official **server-side** PHP SDK for Imazeo.
+Official server-side PHP SDK for Imazeo API v1. Transform images, work
+with PDFs, render Office documents and public websites, generate QR codes and
+barcodes, and manage saved outputs within an Imazeo project.
 
-|                |                                                        |
-| -------------- | ------------------------------------------------------ |
-| Package        | `imazeo/sdk`                                           |
-| SDK version    | `1.1.1`                                                |
-| Default API    | `v1`                                                   |
-| Supported APIs | `v1`                                                   |
-| Runtime        | PHP **8.2+** (`ext-curl`, `ext-json`)                  |
-| Registry       | [Packagist](https://packagist.org/packages/imazeo/sdk) |
-| Source         | [GitHub](https://github.com/Imazeohq/imazeo-php)       |
-
-> **Security:** Secret API keys (`X-API-Key`) are for trusted servers only.
-> Do **not** ship this client with a secret key in browsers or front-end code.
-
-Integration contract and learning path: [GUIDE.md](GUIDE.md).
+**Requires PHP 8.2+ with cURL and JSON.** [Packagist](https://packagist.org/packages/imazeo/sdk) · [API documentation](https://imazeo.com/docs/)
 
 ## Install
 
@@ -23,18 +12,9 @@ Integration contract and learning path: [GUIDE.md](GUIDE.md).
 composer require imazeo/sdk
 ```
 
-Requires PHP 8.2+ with `ext-curl` and `ext-json`. Create a project API key in the
-[Imazeo Customer portal](https://app.imazeo.com). Default API origin is
-`https://api.imazeo.com` (override with `baseUrl` when needed).
-
-## Learning path
-
-Read the self-contained [integration guide](GUIDE.md) for project/key setup,
-language examples, PDF response types, pagination, output retention, troubleshooting
-and production practices.
-
-The default curl transport refuses redirects (`CURLOPT_FOLLOWLOCATION` off) so
-credentials stay on the configured API origin.
+Create a project API key in the [Imazeo customer portal](https://app.imazeo.com/)
+and set `IMAZEO_API_KEY` in your server environment. The SDK connects to
+`https://api.imazeo.com` and discovers the project for the key by default.
 
 ## Quick start
 
@@ -58,16 +38,14 @@ $qr = $client->qr->generate([
 file_put_contents('qr.png', $qr->data);
 ```
 
-## Authentication
+## API keys
 
-```php
-new Imazeo(['apiKey' => getenv('IMAZEO_API_KEY')]);
-```
-
-Sends `X-API-Key` only. Never send `Authorization` together with an API key
-(backend rejects that combination).
+Keep the project key in server-side configuration. The SDK sends it in
+`X-API-Key` and refuses redirects by default to keep it on the configured origin.
 
 ## Resources
+
+Available tools and limits depend on your project plan.
 
 | Resource                | Methods                                                                                               |
 | ----------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -104,7 +82,7 @@ $out = $client->transforms->create([
 
 ```php
 $out = $client->transforms->create([
-    'url' => 'https://example.com/image.jpg',
+    'url' => 'https://imazeo.com/examples/assets/field-notebook.png',
     'transform' => ['width' => 640, 'format' => 'jpeg'],
 ]);
 ```
@@ -145,19 +123,16 @@ try {
 | `appName`     | —                        | Appended to User-Agent                 |
 | `httpHandler` | curl                     | Tests / custom transport               |
 
-User-Agent: `Imazeo-PHP/1.1.1`.
-
-## API version vs package version
+## API version
 
 - **API** path version: `v1` (configured via `apiVersion`)
-- **SDK** SemVer: `composer.json` → `1.1.1`
 
 `Imazeo::apiCompatibility()` reports supported API versions.
 
-## Not included
+## Integration guide
 
-Portal JWT APIs (projects CRUD, API-key management, usage, plans, tickets, auth),
-admin APIs, tool artifacts, project outputs, and browser secret-key usage.
+See the [integration guide](https://github.com/Imazeohq/imazeo-php/blob/main/GUIDE.md) for image processing, multi-page PDF
+responses, conversion jobs, dynamic QR, pagination and output retention.
 
 ## Development
 
@@ -165,10 +140,6 @@ admin APIs, tool artifacts, project outputs, and browser secret-key usage.
 composer install
 composer test
 ```
-
-## License
-
-MIT
 
 ## Barcode and PDF notes
 
@@ -181,3 +152,7 @@ and image hue must be integers.
 ```php
 $client->barcodes->generate(['type' => 'code128', 'content' => 'IMAZEO-2026', 'format' => 'svg', 'includeText' => false]);
 ```
+
+## License
+
+MIT
