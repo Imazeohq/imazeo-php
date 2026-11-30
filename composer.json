@@ -3,7 +3,7 @@
   "description": "Official Imazeo PHP SDK for image transforms, PDF tools, document conversions, website capture, static and dynamic QR codes, barcodes, and saved outputs",
   "type": "library",
   "license": "MIT",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "keywords": [
     "imazeo",
     "images",
