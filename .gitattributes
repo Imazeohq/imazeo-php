@@ -1,0 +1,16 @@
+* text=auto
+*.php text eol=lf
+*.md text eol=lf
+openapi/*.json text eol=lf
+
+/.github export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.release-it.json export-ignore
+/AGENTS.md export-ignore
+/RELEASE.md export-ignore
+/scripts export-ignore
+/tests export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/phpunit.xml export-ignore

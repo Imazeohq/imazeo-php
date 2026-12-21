@@ -15,6 +15,7 @@ use Imazeo\Resources\ArtifactsResource;
 use Imazeo\Resources\ConversionsResource;
 use Imazeo\Resources\BarcodesResource;
 use Imazeo\Resources\ContextResource;
+use Imazeo\Resources\HtmlResource;
 use Imazeo\Resources\ImagesResource;
 use Imazeo\Resources\PdfResource;
 use Imazeo\Resources\QrResource;
@@ -49,6 +50,8 @@ final class Imazeo
     public readonly ArtifactsResource $artifacts;
 
     public readonly ConversionsResource $conversions;
+
+    public readonly HtmlResource $html;
 
     public readonly PdfResource $pdf;
 
@@ -100,6 +103,7 @@ final class Imazeo
         $this->dynamicCodes = new DynamicCodesResource($this->http, $resolveProjectId);
         $this->artifacts = new ArtifactsResource($this->http, $resolveProjectId);
         $this->conversions = new ConversionsResource($this->http, $resolveProjectId);
+        $this->html = new HtmlResource($this->http, $resolveProjectId);
         $this->pdf = new PdfResource($this->http, $resolveProjectId);
     }
 

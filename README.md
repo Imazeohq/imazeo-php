@@ -1,158 +1,70 @@
-# imazeo/sdk
+# Imazeo PHP SDK
 
-Official server-side PHP SDK for Imazeo API v1. Transform images, work
-with PDFs, render Office documents and public websites, generate QR codes and
-barcodes, and manage saved outputs within an Imazeo project.
+[![Packagist version](https://img.shields.io/packagist/v/imazeo/sdk)](https://packagist.org/packages/imazeo/sdk)
+[![Required PHP version](https://img.shields.io/packagist/php-v/imazeo/sdk)](https://packagist.org/packages/imazeo/sdk)
+[![SDK verification](https://github.com/Imazeohq/imazeo-php/actions/workflows/ci.yml/badge.svg)](https://github.com/Imazeohq/imazeo-php/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/packagist/l/imazeo/sdk)](LICENSE)
 
-**Requires PHP 8.2+ with cURL and JSON.** [Packagist](https://packagist.org/packages/imazeo/sdk) · [API documentation](https://imazeo.com/docs/)
+Use Imazeo from a PHP server to process images and PDFs, convert documents, capture websites, generate QR codes and barcodes, and manage saved files.
+
+[SDK documentation](https://imazeo.com/docs/sdks/) · [Integration guide](GUIDE.md) · [API reference](https://imazeo.com/docs/api-reference/) · [Published versions](CHANGELOG.md)
 
 ## Install
 
-```bash
+Use PHP 8.2 or later in the 8.x series with cURL and JSON.
+
+```sh
 composer require imazeo/sdk
 ```
 
-Create a project API key in the [Imazeo customer portal](https://app.imazeo.com/)
-and set `IMAZEO_API_KEY` in your server environment. The SDK connects to
-`https://api.imazeo.com` and discovers the project for the key by default.
+Create a [project API key](https://imazeo.com/docs/authentication/) and store it in the server environment as `IMAZEO_API_KEY`. Keep it out of browser code, source control and logs.
 
-## Quick start
+## Generate a QR code
+
+Run this script from your Composer project. It writes a PNG to standard output, so you can redirect the bytes to a file.
 
 ```php
 <?php
 
-require 'vendor/autoload.php';
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
 
 use Imazeo\Imazeo;
 
-$client = new Imazeo([
-    'apiKey' => getenv('IMAZEO_API_KEY'),
-    // 'projectId' => '…', // optional; otherwise resolved via /v1/api-key/context
-]);
-
-$qr = $client->qr->generate([
-    'content' => 'https://imazeo.com',
-    'format' => 'png',
-    'size' => 256,
-]);
-file_put_contents('qr.png', $qr->data);
-```
-
-## API keys
-
-Keep the project key in server-side configuration. The SDK sends it in
-`X-API-Key` and refuses redirects by default to keep it on the configured origin.
-
-## Resources
-
-Available tools and limits depend on your project plan.
-
-| Resource                | Methods                                                                                               |
-| ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| `$client->context`      | `get()` → project/key environment                                                                     |
-| `$client->images`       | `upload`, `list` (`page`/`limit`/`q`), `get`, `delete`, `download`                                    |
-| `$client->transforms`   | `create`, `list`, `get`, `download` (`ifNoneMatch` → `notModified`), `delete`                         |
-| `$client->qr`           | `generate`                                                                                            |
-| `$client->barcodes`     | `generate`                                                                                            |
-| `$client->pdf`          | `info`, `render`, `merge`, `extract`                                                                  |
-| `$client->credits`      | Quote processing credits for an operation and measurable units                                        |
-| `$client->operations`   | Get status, look up by kind/key, and recover a temporary result                                       |
-| `$client->conversions`  | DOCX, XLSX, PPTX and website jobs: capabilities, submit, list, lookup, get, cancel, download and save |
-| `$client->dynamicCodes` | Capabilities, create, list, get, edit, scan analytics and CSV export                                  |
-| `$client->artifacts`    | Save preview bytes, list, get, download and delete private artifacts                                  |
-| `$client->outputs`      | List project outputs and retrieve counts by type                                                      |
-
-### Upload + transform
-
-```php
-$image = $client->images->upload($bytes, [
-    'filename' => 'photo.jpg',
-    'contentType' => 'image/jpeg',
-]);
-
-$out = $client->transforms->create([
-    'imageId' => $image['_id'],
-    'mode' => 'EPHEMERAL',
-    'transform' => ['width' => 1200, 'format' => 'webp', 'quality' => 85],
-]);
-// $out->data → binary string
-```
-
-### Remote URL transform
-
-```php
-$out = $client->transforms->create([
-    'url' => 'https://imazeo.com/examples/assets/field-notebook.png',
-    'transform' => ['width' => 640, 'format' => 'jpeg'],
-]);
-```
-
-### PDF
-
-```php
-$info = $client->pdf->info($pdfBytes);
-$page = $client->pdf->render($pdfBytes, ['pages' => '1', 'format' => 'png']);
-$merged = $client->pdf->merge([$pdfA, $pdfB]);
-$extracted = $client->pdf->extract($pdfBytes, ['pages' => '1,2']);
-```
-
-## Errors
-
-```php
-use Imazeo\Errors\ImazeoError;
-use Imazeo\Errors\RateLimitError;
-
-try {
-    $client->images->get($id);
-} catch (RateLimitError $error) {
-    error_log($error->errorCode . ' ' . $error->requestId);
-} catch (ImazeoError $error) {
-    error_log($error->status . ' ' . $error->errorCode . ' ' . $error->getMessage());
+$key = getenv('IMAZEO_API_KEY');
+if ($key === false || trim($key) === '') {
+    throw new RuntimeException('Set IMAZEO_API_KEY in the server environment.');
 }
+
+$client = new Imazeo(['apiKey' => $key]);
+$qr = $client->qr->generate([
+    'content' => 'https://imazeo.com/docs/',
+    'format' => 'png',
+    'size' => 384,
+]);
+fwrite(STDOUT, $qr->data);
 ```
 
-## Configuration
+The client sends `X-API-Key` to `https://api.imazeo.com` using API `v1`. It resolves the project on first use and caches the ID on that client. Pass `projectId` when you already know the project associated with the key.
 
-| Option        | Default                  | Notes                                  |
-| ------------- | ------------------------ | -------------------------------------- |
-| `apiKey`      | required                 | Secret key                             |
-| `projectId`   | from context             | Path project                           |
-| `baseUrl`     | `https://api.imazeo.com` | Origin only; `/v1` stripped if present |
-| `apiVersion`  | `v1`                     | Allowlisted                            |
-| `timeoutMs`   | `60000`                  | PDF uses 120s; QR/barcode/context 30s  |
-| `appName`     | —                        | Appended to User-Agent                 |
-| `httpHandler` | curl                     | Tests / custom transport               |
+## Choose a workflow
 
-## API version
+| Task | Where to start |
+| --- | --- |
+| Resize an upload, reuse a cached transform or generate codes | [Images and codes](GUIDE.md#images-and-codes) |
+| Inspect a document, select pages or preview an edit | [PDF tools](GUIDE.md#pdf-tools) |
+| Turn HTML, a website, a document or an image into a PDF | [Direct conversions](GUIDE.md#direct-conversions) |
+| Render Office files or a website to images in the background | [Conversion jobs](GUIDE.md#conversion-jobs) |
+| Estimate credits and recover interrupted work | [Quotes and recovery](GUIDE.md#quotes-and-recovery) |
+| Download results and manage retained files | [Files and pagination](GUIDE.md#files-and-pagination) |
 
-- **API** path version: `v1` (configured via `apiVersion`)
+The guide and [examples](examples/) describe the code in the same checkout. For a Composer installation, check `composer show imazeo/sdk` and use the guide bundled with that version.
 
-`Imazeo::apiCompatibility()` reports supported API versions.
+## Troubleshooting
 
-## Integration guide
-
-See the [integration guide](https://github.com/Imazeohq/imazeo-php/blob/main/GUIDE.md) for image processing, multi-page PDF
-responses, conversion jobs, dynamic QR, pagination and output retention.
-
-## Development
-
-```bash
-composer install
-composer test
-```
-
-## Barcode and PDF notes
-
-Barcode generation requires `type` and string `content`. Optional `format` is
-`png` or `svg` (default `png`); `includeText` defaults to `true`.
-PDF merge uploads files in order as repeated multipart `file` parts.
-Omit optional fields to use API defaults. Integer fields such as barcode scale
-and image hue must be integers.
-
-```php
-$client->barcodes->generate(['type' => 'code128', 'content' => 'IMAZEO-2026', 'format' => 'svg', 'includeText' => false]);
-```
+Catch `Imazeo\Errors\ImazeoError` to inspect `status`, `errorCode` and `requestId`. Network failures can lack an HTTP status. Include the request ID when reporting an issue and omit keys, passwords, customer files and private URLs. See [API errors](https://imazeo.com/docs/errors/).
 
 ## License
 
-MIT
+[MIT](LICENSE)

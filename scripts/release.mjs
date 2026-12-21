@@ -5,7 +5,7 @@
  *   $env:RELEASE_MODE="true"; npm run release
  *
  * Interactive bump + GitHub Release via release-it.
- * Syncs package.json → composer.json + Version.php, then commit/tag/push.
+ * Syncs package.json → composer.json, Version.php and contract metadata, then commit/tag/push.
  * Packagist update is handled by .github/workflows/publish.yml.
  */
 
