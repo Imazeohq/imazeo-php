@@ -1,41 +1,31 @@
-# Changelog
+# Imazeo PHP releases
 
-## 1.1.0
+[Packagist](https://packagist.org/packages/imazeo/sdk) lists the published versions of `imazeo/sdk`. SDK releases have a separate version number from API v1.
 
-### Added
+## 1.1.2
 
-- Project context, credit quotes, processing operations, conversions, dynamic QR, artifacts and outputs APIs
+- Sent DOCX image jobs to the explicit `/conversions/docx` endpoint.
+- Added a scope argument for output summaries and documented filtering generated files.
+
+## 1.1.1
+
+- Added credit quotes, processing operations, conversion jobs, dynamic QR codes, saved artifacts and project outputs.
+- Added processing options for media requests.
+
+## 1.0.3
+
+- Refined release workflow triggers for Git tags.
+
+## 1.0.2
+
+- Corrected the release script.
+
+## 1.0.1
+
+- Revised public documentation and package metadata.
 
 ## 1.0.0
 
-### Added
-
-- Initial official PHP SDK (`imazeo/sdk`)
-- Resources: `context`, `images`, `transforms`, `qr`, `barcodes`, `pdf`
-- Typed errors mapped from Imazeo API envelopes
-- API version allowlist (`v1`) separate from SDK SemVer
-- Multipart uploads with required `X-Upload-Length`
-- Binary response helpers for images/PDF/QR/barcode
-- Image list `q` filename-prefix filter
-- Transform download `If-None-Match` → HTTP 304 as `BinaryResult::$notModified`
-- Curl transport with injectable HTTP handler for tests
-- Default curl transport refuses redirects so `X-API-Key` stays on the configured origin
-- Reviewed API-key-only OpenAPI snapshot bundled as `openapi/backend.json`
-- Native CI verification and independent SemVer/tag checks
-
-### Media contract
-
-- Barcode: required `type` and `content`; optional `format` (`png`/`svg`) and `includeText`
-- PDF merge uses repeated multipart `file` parts in order
-- Integer model types for barcode scale and image hue where applicable
-
-### Out of scope for this SDK
-
-- Tool artifacts CRUD/download
-- Project outputs list
-
-### API compatibility
-
-- Default API: `v1`
-- Supported API versions: `v1`
-- Default base URL: `https://api.imazeo.com`
+- Introduced the project API-key client for images, transforms, QR codes, barcodes and PDF inspection, rendering, merging and extraction.
+- Added typed errors, pagination, conditional downloads, multipart uploads and an injectable HTTP handler.
+- Included the reviewed OpenAPI snapshot and version checks.

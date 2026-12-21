@@ -7,3 +7,6 @@ coverage/
 *.phar
 .DS_Store
 node_modules/
+/auth.json
+/.env
+/.env.*

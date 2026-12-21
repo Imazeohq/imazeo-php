@@ -10,18 +10,6 @@ use Imazeo\Errors\NetworkError;
 use Imazeo\Types\BinaryResult;
 use Imazeo\Version;
 
-final class TransportConfig
-{
-    public function __construct(
-        public readonly string $apiKey,
-        public readonly string $baseUrl,
-        public readonly string $apiVersion,
-        public readonly int $timeoutMs,
-        public readonly string $userAgent,
-    ) {
-    }
-}
-
 /**
  * @phpstan-type JsonMeta array{
  *   requestId: string,
@@ -139,7 +127,9 @@ final class Transport
     public function path(array $segments): string
     {
         $joined = implode('/', array_map(
-            static fn (string $s): string => str_replace('%2F', '/', rawurlencode($s)),
+            static fn (string $s): string => $s === '.' || $s === '..' || $s === ''
+                ? throw new \InvalidArgumentException('Invalid API path segment')
+                : rawurlencode($s),
             $segments,
         ));
 
@@ -247,8 +237,9 @@ final class Transport
         ?int $uploadLength = null,
         array $headers = [],
         ?int $timeoutMs = null,
+        array $fields = [],
     ): BinaryResult|array {
-        $multipart = Multipart::build($files);
+        $multipart = Multipart::build($files, $fields);
         $reqHeaders = array_merge([
             'Accept' => '*/*',
             'X-API-Key' => $this->config->apiKey,
@@ -262,15 +253,41 @@ final class Transport
 
         $response = $this->send($method, $url, $reqHeaders, $multipart['body'], $timeoutMs);
 
-        if ($response['status'] < 200 || $response['status'] >= 300) {
-            throw $this->errorFromResponse($response);
+        return $this->mediaResponse($response);
+    }
+
+    /** A processing result can be file bytes or a JSON envelope. */
+    public function requestMedia(
+        string $method,
+        string $url,
+        ?array $body = null,
+        array $headers = [],
+        ?int $timeoutMs = null,
+    ): BinaryResult|array {
+        $headers += [
+            'Accept' => '*/*',
+            'X-API-Key' => $this->config->apiKey,
+            'User-Agent' => $this->config->userAgent,
+        ];
+        if ($body !== null) {
+            $headers['Content-Type'] = 'application/json';
         }
 
-        $ct = $response['headers']['content-type'] ?? '';
+        return $this->mediaResponse($this->send(
+            $method, $url, $headers, $body === null ? null : json_encode($body, JSON_THROW_ON_ERROR), $timeoutMs,
+        ));
+    }
+
+    private function mediaResponse(array $response): BinaryResult|array
+    {
+        $ct = strtolower($response['headers']['content-type'] ?? '');
         if (str_contains($ct, 'application/json')) {
             return $this->parseJsonEnvelope($response);
         }
 
+        if ($response['status'] < 200 || $response['status'] >= 300) {
+            throw $this->errorFromResponse($response);
+        }
         return $this->binaryFromResponse($response);
     }
 
@@ -285,6 +302,11 @@ final class Transport
         ?string $body,
         ?int $timeoutMs,
     ): array {
+        foreach ($headers as $value) {
+            if (strpbrk($value, "\r\n\0") !== false) {
+                throw new \InvalidArgumentException('Invalid HTTP header value');
+            }
+        }
         $timeout = $timeoutMs ?? $this->config->timeoutMs;
 
         try {

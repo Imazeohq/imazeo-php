@@ -58,9 +58,21 @@ final class Multipart
         $boundary = '----ImazeoBoundary' . bin2hex(random_bytes(16));
         $body = '';
 
+        // Send metadata first so the service can validate it before reading the file.
+        foreach ($fields as $name => $value) {
+            if ($value === null) {
+                continue;
+            }
+            $name = self::escapeFilename((string) $name);
+            $body .= "--{$boundary}\r\nContent-Disposition: form-data; name=\"{$name}\"\r\n\r\n{$value}\r\n";
+        }
+
         foreach ($files as $file) {
-            $field = $file['field'];
+            $field = self::escapeFilename($file['field']);
             $upload = $file['upload'];
+            if (strpbrk($upload->contentType, "\r\n\0") !== false) {
+                throw new \InvalidArgumentException('Invalid file content type');
+            }
             $filename = self::escapeFilename($upload->filename);
             $body .= "--{$boundary}\r\n";
             $body .= "Content-Disposition: form-data; name=\"{$field}\"; filename=\"{$filename}\"\r\n";
@@ -68,10 +80,6 @@ final class Multipart
             $body .= $upload->bytes . "\r\n";
         }
 
-        foreach ($fields as $name => $value) {
-            $name = self::escapeFilename((string) $name);
-            $body .= "--{$boundary}\r\nContent-Disposition: form-data; name=\"{$name}\"\r\n\r\n{$value}\r\n";
-        }
         $body .= "--{$boundary}--\r\n";
 
         return [
@@ -82,6 +90,6 @@ final class Multipart
 
     private static function escapeFilename(string $filename): string
     {
-        return str_replace(['\\', '"'], ['_', '_'], $filename);
+        return str_replace(['\\', '"', "\r", "\n", "\0"], '_', $filename);
     }
 }

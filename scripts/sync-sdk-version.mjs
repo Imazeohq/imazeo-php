@@ -25,9 +25,14 @@ if (!nextVersionPhp.includes(`SDK_VERSION = '${version}'`)) {
 }
 writeFileSync(versionPhpPath, nextVersionPhp, 'utf8');
 
+const metaPath = join(root, 'openapi', 'contract-meta.json');
+const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
+meta.sdkVersion = version;
+writeFileSync(metaPath, JSON.stringify(meta, null, 2) + '\n', 'utf8');
+
 const add = spawnSync(
   'git',
-  ['add', 'composer.json', 'src/Version.php', 'package.json'],
+  ['add', 'composer.json', 'src/Version.php', 'package.json', 'openapi/contract-meta.json'],
   {
     cwd: root,
     stdio: 'inherit',

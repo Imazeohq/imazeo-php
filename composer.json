@@ -1,6 +1,6 @@
 {
   "name": "imazeo/sdk",
-  "description": "Official Imazeo PHP SDK for image transforms, PDF tools, document conversions, website capture, static and dynamic QR codes, barcodes, and saved outputs",
+  "description": "Official Imazeo PHP SDK for image transforms, PDF editing, OCR, Office and web conversions, HTML capture, QR codes, barcodes and saved outputs",
   "type": "library",
   "license": "MIT",
   "version": "1.1.2",
@@ -15,12 +15,16 @@
     "website-capture",
     "dynamic-qr",
     "outputs",
-    "sdk"
+    "sdk",
+    "ocr",
+    "html-to-pdf",
+    "pdf-tools"
   ],
-  "homepage": "https://packagist.org/packages/imazeo/sdk",
+  "homepage": "https://imazeo.com/docs/sdks/",
   "support": {
     "issues": "https://github.com/Imazeohq/imazeo-php/issues",
-    "source": "https://github.com/Imazeohq/imazeo-php"
+    "source": "https://github.com/Imazeohq/imazeo-php",
+    "docs": "https://imazeo.com/docs/api-reference/"
   },
   "authors": [
     {
@@ -51,5 +55,28 @@
   },
   "config": {
     "sort-packages": true
+  },
+  "archive": {
+    "exclude": [
+      "/.github",
+      "/.gitattributes",
+      "/.gitignore",
+      "/.release-it.json",
+      "/AGENTS.md",
+      "/RELEASE.md",
+      "/scripts",
+      "/tests",
+      "/package.json",
+      "/package-lock.json",
+      "/phpunit.xml",
+      "/vendor",
+      "/node_modules",
+      "/composer.lock",
+      "/*.phar",
+      "/.phpunit*",
+      "/coverage",
+      "/.env*",
+      "/auth.json"
+    ]
   }
 }
